@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-maroon: #710000;
+    --color-maroon-dark: #4A0000;
+    --color-maroon-light: #8C0000;
+    --color-bg: #FDFBF7;
+    --color-beige: #F5EFE6;
+    --color-charcoal: #1A1918;
+    --color-muted: #66615C;
+    --color-gold: #C5A059;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--color-bg);
+    color: var(--color-charcoal);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-heading {
+    font-family: 'Bricolage Grotesque', sans-serif;
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ticker {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-ticker {
+  display: flex;
+  width: 200%;
+  animation: ticker 25s linear infinite;
+  will-change: transform;
+}
+
+.animate-ticker:hover {
+  animation-play-state: paused;
+}
+
+@keyframes lotusFall {
+  0% {
+    top: -80px;
+    opacity: 0;
+    transform: translateX(0) rotate(0deg) scale(0.8);
+  }
+  12% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateX(35px) rotate(180deg) scale(1.05);
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    top: 108vh;
+    opacity: 0;
+    transform: translateX(-30px) rotate(360deg) scale(0.85);
+  }
+}
+
+.animate-lotus-fall {
+  position: fixed;
+  pointer-events: none;
+  z-index: 45;
+  animation: lotusFall linear infinite;
+}
+
+/* Sacred Kolam Border Framing */
+.kolam-border-left {
+  background-image: url('/assets/border design.jpeg');
+  background-repeat: repeat-y;
+  background-size: 28px auto;
+  background-position: center;
+}
+
+.kolam-border-right {
+  background-image: url('/assets/border design.jpeg');
+  background-repeat: repeat-y;
+  background-size: 28px auto;
+  background-position: center;
+}
+
+.kolam-border-top {
+  background-image: url('/assets/border design.jpeg');
+  background-repeat: repeat-x;
+  background-size: auto 12px;
+}
+
