@@ -41,18 +41,24 @@ export const VishnuGrandFinale: React.FC = () => {
         </h3>
       </div>
 
-      {/* Full Screen Width Lord Vishnu Artwork (No Box, No Borders) */}
-      <div className="relative w-full overflow-hidden">
+      {/* Full Screen Width Lord Vishnu Artwork (Fully Mobile Responsive) */}
+      <div className="relative w-full overflow-hidden flex items-center justify-center min-h-[340px] sm:min-h-[500px]">
+        {/* Ambient Blur Background for Mobile Aspect Ratio Fill */}
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-30 filter blur-xl scale-125 pointer-events-none"
+          style={{ backgroundImage: "url('/assets/vishnu.jpeg')" }}
+        ></div>
+
         <img
           src="/assets/vishnu.jpeg"
           alt="Lord Vishnu Sacred Artwork"
-          className={`w-full h-[60vh] sm:h-[80vh] md:h-[90vh] object-cover mx-auto transform transition-transform duration-1000 ease-out ${
-            isVisible ? 'scale-108 brightness-105' : 'scale-100 brightness-90'
+          className={`relative z-10 w-full h-auto max-h-[75vh] sm:h-[80vh] md:h-[90vh] object-contain sm:object-cover mx-auto transform transition-transform duration-1000 ease-out ${
+            isVisible ? 'scale-105 sm:scale-108 brightness-105' : 'scale-100 brightness-95'
           }`}
         />
         
         {/* Soft edge-to-edge top and bottom fade overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1A1918] via-transparent to-[#1A1918] pointer-events-none"></div>
+        <div className="absolute inset-0 z-20 bg-gradient-to-b from-[#1A1918] via-transparent to-[#1A1918] pointer-events-none"></div>
       </div>
 
       {/* Bottom Tagline */}
