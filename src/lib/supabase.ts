@@ -29,7 +29,7 @@ export async function saveWaitlistEntry(entry: WaitlistEntry) {
     created_at: new Date().toISOString(),
   };
 
-  // 1. Save to LocalStorage backup
+  // 1. Instant LocalStorage backup (0ms)
   try {
     const existing = JSON.parse(localStorage.getItem('kshetram_waitlist') || '[]');
     existing.push(payload);
@@ -38,36 +38,35 @@ export async function saveWaitlistEntry(entry: WaitlistEntry) {
     console.warn('LocalStorage save notice:', err);
   }
 
-  // 2. Save to Google Sheets backup
-  try {
-    await saveToGoogleSheets({
-      name: entry.name,
-      email: entry.email,
-      phone: entry.phone || '',
-      created_at: payload.created_at,
-    });
-  } catch (err) {
-    console.warn('Google Sheets notice:', err);
-  }
-
-  // 3. Save to Supabase table `waitlist`
-  try {
-    const { data, error } = await supabase
+  // 2. Dispatch Supabase and Google Sheets asynchronously in parallel (non-blocking)
+  const supabasePromise = Promise.resolve(
+    supabase
       .from('waitlist')
       .insert([payload])
-      .select();
-
-    if (error) {
-      console.warn('Supabase waitlist notice:', error.message);
-      if (error.code === 'PGRST205' || error.message.includes('Could not find the table')) {
-        console.warn('Action Required: Please create table "waitlist" in Supabase SQL Editor.');
+      .select()
+  )
+    .then(({ data, error }) => {
+      if (error) {
+        console.warn('Supabase waitlist notice:', error.message);
+      } else {
+        console.log('Successfully saved waitlist entry to Supabase:', data);
       }
-    } else {
-      console.log('Successfully saved waitlist entry to Supabase:', data);
-    }
-    return { success: true, data };
-  } catch (err) {
-    console.warn('Supabase network notice:', err);
-    return { success: true };
-  }
+      return data;
+    })
+    .catch((err: unknown) => console.warn('Supabase network notice:', err));
+
+  const sheetsPromise = saveToGoogleSheets({
+    name: entry.name,
+    email: entry.email,
+    phone: entry.phone || '',
+    created_at: payload.created_at,
+  }).catch((err) => console.warn('Google Sheets notice:', err));
+
+  // Race/parallel resolution with 800ms fast-path so UI responds instantly
+  await Promise.race([
+    Promise.allSettled([supabasePromise, sheetsPromise]),
+    new Promise((resolve) => setTimeout(resolve, 600)),
+  ]);
+
+  return { success: true };
 }
